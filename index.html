@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2026 → 2027 · 跨年倒计时</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>2026 → 2027 · 跨年倒计时</title>
 <style>
 *{box-sizing:border-box}body{margin:0;--ink:#11163f;--blue:#2433ec;--pink:#dbff51;color:var(--ink);font:600 16px Arial,"PingFang SC",sans-serif}button,input,textarea{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #ffffffa6;border-radius:60px;padding:13px 20px;background:#ffffff78;backdrop-filter:blur(18px);cursor:pointer;pointer-events:auto;transition:.25s}button:hover{transform:translateY(-3px);background:white}button:active{transform:scale(.96)}button svg{width:23px;height:23px}svg{display:block;overflow:visible}.pink{background:var(--pink);border-color:transparent}.round{padding:13px}
 main{position:fixed;inset:0;overflow:hidden;isolation:isolate;user-select:none;touch-action:manipulation;cursor:crosshair;background:#b5dcff}
@@ -24,109 +24,21 @@ dialog{background:#f1f7ff;box-shadow:0 24px 100px #17235750;border:1px solid whi
 @media(max-height:540px){header,footer{zoom:.76}.hero{top:50%;--sz:24vh}.hint{margin-top:4vh;padding:6px 14px;font-size:13px}#guide{font-size:12px}.kicker{display:none}h1{font-size:15px;margin-bottom:5vh}.unit small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<main id="stage" tabindex="0" aria-label="点击或按空格弹出年度贴纸">
-<div id="sky"></div><div id="art"><canvas id="silk"></canvas></div><div id="noise"></div>
-<header><div class="logo"><svg viewBox="0 0 40 40"><path stroke="currentColor" stroke-width="7" d="M20 0v40M0 20h40M6 6l28 28M6 34L34 6"/></svg>2026 → 2027</div><nav><button id="help" aria-label="玩法说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 2v2"/></svg>怎么玩</button><button id="sound" class="round" aria-label="音效"></button><button id="awards"></button></nav></header>
-<div class="hero"><div class="kicker" id="en">NEW YEAR COUNTDOWN</div><h1 id="heading">距离 2027 还有</h1><div id="clock" role="timer"></div>
-<div class="hint"><svg viewBox="0 0 36 40" fill="white" stroke="#101339" stroke-width="2.7" stroke-linejoin="round"><path d="M10 8l23 16-11 1 6 10-6 3-6-11-7 7z"/><path d="M3 3l3 3M15 0l-1 5M0 13l5-1"/></svg>点一下屏幕，有小惊喜！</div><p id="guide">每点 10 次解锁一枚徽章，100 次集齐</p></div>
-<footer><div class="count"><strong id="num">00</strong><div>累计点击 <span id="goal">/ 10</span><div class="track"><i id="bar"></i></div></div></div><button class="pink" id="write"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><rect x="1" y="4" width="24" height="18" rx="4"/><path d="M2 6l11 9L24 6"/></svg>私人祝福墙</button></footer></main>
-<dialog id="box"><button class="close" aria-label="关闭" onclick="box.close()">×</button><div id="panel"></div></dialog>
-<script>
-const ink='#171516',blue='#4265ff',pink='#ff86bf',yellow='#ffda34',red='#ff5837',mint='#62e3af',white='#fffef4';
-const p=(d,c='none',w=3)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>',c=(x,y,r,f=ink,w=3)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke-width="'+w+'"/>',r=(x,y,w,h,b,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+b+'" fill="'+f+'"/>',face=(x,y)=>c(x-10,y,2)+c(x+10,y,2)+p('M'+(x-5)+' '+(y+4)+'q5 8 10 0'),svg=(s,cut=false)=>'<svg viewBox="0 0 120 120" class="'+(cut?'cut':'')+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+(cut?'<defs><filter id="outline" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="edge"/><feFlood flood-color="white"/><feComposite in2="edge" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>':'')+'<g '+(cut?'filter="url(#outline)"':'')+'>'+s+'</g></svg>';
-const cup=p('M33 30H87L82 101Q61 113 38 101Z',white)+p('M35 48Q48 39 60 48T86 48L82 101Q61 113 38 101Z','#f5af66')+p('M60 26L75 2L84 6L71 27Z',mint)+r(28,24,64,11,5,pink)+face(60,61)+[45,56,68,77,51,64,74].map((x,i)=>c(x,[92,95,96,89,82,85,78][i],3)).join('')+p('M42 53l2 20',white,2);
-const pizza=p('M9 33Q52 4 107 34L61 109Q58 114 54 106Z',yellow)+p('M10 35Q4 28 12 22Q55 -5 110 22Q121 29 108 40Q56 18 18 40Z','#ff9948')+p('M25 53l7 12v13q4 8 8 0v-2l6 8',yellow)+c(45,48,10,red)+c(79,43,8,red)+c(61,75,9,red)+p('M63 40l-3 6m19 12 4-4M44 64l5 3M58 92l4 1M29 27l6-2m39-4 6 1');
-const cam=p('M28 40V21Q28 15 37 15H74V25H39V40Z',ink)+p('M82 55L110 37V90L82 74Z',blue)+r(8,34,80,57,11,ink)+r(8,30,76,55,10,'#a693ff')+r(16,40,51,33,5,white)+r(73,43,4,26,2,ink)+c(27,50,4,red)+p('M35 58h22m-22 6h15M19 91l-7 10h62l6-10',ink)+p('M91 25l7-12m3 16 12-6','none',4);
-const pad=p('M40 32Q19 23 13 51L4 88Q3 114 26 100L43 82H77L95 100Q117 113 116 88L107 51Q101 23 80 32Z',ink)+p('M40 26Q19 17 13 45L4 82Q3 108 26 94L43 76H77L95 94Q117 107 116 82L107 45Q101 17 80 26Z',mint)+p('M26 37h10v9h9v10h-9v9H26v-9h-9V46h9Z',ink)+c(85,56,7,red)+c(98,43,7,yellow)+p('M51 43h5m8 0h5','none',4)+face(60,59);
-const trophy=p('M34 25H9Q9 63 43 63M86 25H111Q111 63 77 63',yellow)+p('M29 14H91Q93 66 67 71V89H80V99H40V89H53V71Q27 66 29 14Z',yellow)+r(32,97,56,10,3,ink)+face(60,43);
-const star=p('M60 6Q65 44 108 59Q69 65 60 112Q52 69 10 59Q51 46 60 6Z',pink,5);
-const fire=Array.from({length:14},(_,i)=>'<g transform="rotate('+i*360/14+' 60 60)"><path d="M60 42Q55 25 60 '+(i%2?16:7)+'" stroke="'+[red,blue,'#ff70ae','#009c6f'][i%4]+'" stroke-width="5"/>'+c(60,i%2?7:30,2,i%2?blue:yellow,0)+'</g>').join('')+c(60,60,10,yellow);
-const items=[cam,pizza,pad,cup,c(60,60,50,white)+p('M60 10a50 50 0 0 0 0 100a25 25 0 0 0 0-50a25 25 0 0 1 0-50',ink)+c(60,35,6)+c(60,85,6,white),
-p('M11 26H109V53H58L39 98H11L27 52H11Z',pink)+p('M11 26H109V43H11ZM55 53H74Q74 79 47 74M25 61H43L30 90H16Z',blue)+p('M20 31v7m6-7v7m6-7v7M60 54l3 8'),
-r(15,21,90,65,5,ink)+r(21,27,78,52,3,blue)+p('M15 86h90l10 14H5Z',white)+p('M43 44l-11 9 11 9m34-18 11 9-11 9m-12-23L55 67','none',4),
-r(22,13,76,94,4,white)+p('M34 29h31m-31 12h51M34 53h51M34 65h36M34 77h25M34 89h12')+p('M54 98l3-15 46-46 11 11-46 46Z',yellow)+p('M57 83l11 11M96 44l11 11'),
-r(8,22,104,73,4,yellow)+r(15,29,90,59,2,white)+p('M42 43h36M29 56h62M29 67h40M74 82l-4 25 12-7 10 7-2-25',red)+c(82,79,13,red)+c(82,79,6,yellow),
-p('M39 47Q39 1 60 11Q81 1 81 47','none',6)+p('M19 36h82l7 68H12Z','#ff964b')+p('M31 36l-7 68M97 36l-6 68')+c(59,69,23,white)+face(59,66),fire,cup.replaceAll('#f5af66','#c39bff'),cup.replaceAll('#f5af66','#8fd882')];
-let id=0;
-function sticker(i){let k='cut'+id++;return svg(items[i],true).replaceAll('outline',k)}
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let last=-1;
-function tick(){
-let left=Math.max(0,Math.ceil((Date.parse('2027-01-01T00:00:00+08:00')-Date.now())/1000));
-if(last===left)return;
-if(!left){
-en.textContent='HAPPY NEW YEAR';heading.textContent='新年快乐';clock.textContent='2027';clock.style.fontSize='calc(var(--sz)*1.17)';
-if(last>0&&!calm)for(let j=0;j<7;j++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.2+.5*Math.random()),true),j*410);
-last=0;return
+<style>#gate{position:fixed;inset:0;z-index:12;display:grid;place-content:center;text-align:center;background:linear-gradient(140deg,#abf5df,#accfff,#f5d6ff);padding:22px}#gate form{max-width:390px}#gate h1{margin:28px 0}#gate button{width:100%;margin:18px 0}#gate input{border:0;padding:18px}</style>
+<div id="gate"><form id="unlock"><div class="kicker">2026 → 2027</div><h1>我们的群聊名称叫什么？</h1><input type="password" autocomplete="off" maxlength="40" placeholder="输入完整群名" required aria-label="群名"><button class="pink">进入跨年夜</button><p id="feedback" role="status"></p></form></div>
+<script>const $=s=>document.getElementById(s);
+async function callWall(params){
+ const r=await fetch('https://yhxblgepchkmckwnwyyp.supabase.co/rest/v1/rpc/ny27_wall',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:'sb_publishable_icOQx5ZWmB7xYohxiEwdOw_yfyThf2r'},body:JSON.stringify(params)});
+ if(!r.ok)throw Error();
+ return r.json()
 }
-let values=[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(v=>String(v).padStart(2,'0'));
-if(last<0)clock.innerHTML=['时','分','秒'].map((l,i)=>'<div class="unit"><div class="pair">'+values[i].split('').map(()=>'<b></b>').join('')+'</div><small>'+l+'</small></div>').join('<i class="sep"></i>');
-clock.querySelectorAll('b').forEach((b,i)=>{let v=values.join('')[i];if(b.textContent!==v){b.textContent=v;if(!calm)b.animate([{opacity:.2,translate:'0 -.13em'},{opacity:1,translate:'0 0'}],{duration:390,easing:'ease-out'})}});
-last=left
+$('unlock').onsubmit=async e=>{
+ e.preventDefault();const [input,btn]=e.target.elements;if(btn.disabled)return;btn.disabled=true;$('feedback').textContent='正在验证…';
+ try{const data=await callWall({passphrase:input.value.trim()});input.value='';
+ if(!data.ticket){$('feedback').textContent=data.error||'请再试一次';return}
+ if(!/^[a-f0-9-]{36}$/.test(data.ticket)||!data.page)throw Error();
+ const frame=document.createElement('iframe');frame.title='跨年夜';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0';
+ frame.srcdoc=data.page.replace('__SESSION__',data.ticket);document.body.replaceChildren(frame)
+ }catch{$('feedback').textContent='连接失败，请稍后重试'}finally{btn.disabled=false}
 }
-let grain=document.createElement('canvas');grain.width=grain.height=160;let pen=grain.getContext('2d'),pixels=pen.createImageData(160,160);for(let i=0;i<pixels.data.length;i+=4){pixels.data.fill(Math.random()*255,i,i+3);pixels.data[i+3]=255}pen.putImageData(pixels,0,0);noise.style.backgroundImage='url('+grain.toDataURL()+')';
-let ctx=silk.getContext('2d'),w,h,prev=-100;
-function resize(){w=innerWidth;h=innerHeight;let scale=Math.min(2,1600/w);silk.width=w*scale;silk.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0);paint(0)}
-function paint(t){
-ctx.clearRect(0,0,w,h);
-for(let flip=0;flip<2;flip++){
-ctx.save();if(flip){ctx.translate(w,h);ctx.rotate(Math.PI)}
-let q=t*.00046+flip*2.4,A=Math.sin(q)*.04,thick=Math.min(h*.21,w*.22),n=180;
-function wave(u,v){let mid=(.19+A)*Math.sin(u*6.45-1.2+Math.cos(q)*.28)+.066-.055*u;
-return [w*u,mid*h+v*thick*(.63+.37*Math.cos(10*u+q))]}
-let colors=['#3543cc','#9394ff','#e5fffc','#83e8ff','#2175fa','#3c49e5','#aea8ff','#ffc9ee','#fffbff','#89fdea','#458afa','#5153db'];
-for(let j=0;j<n;j++){
-let u=j/n*1.2-.1,z=(j+1.3)/n*1.2-.1;
-let a=wave(u,-.5),b=wave(u,.5),d=wave(z,-.5),e=wave(z,.5);
-let g=ctx.createLinearGradient(...a,...b);
-colors.forEach((col,i)=>{let f=i/(colors.length-1);g.addColorStop(f+.085*Math.sin(f*Math.PI)*Math.sin(u*9+q),col)});
-ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...e);ctx.lineTo(...d);ctx.fill()
-}
-for(let j of [-.76,.58,.62,.93]){ctx.beginPath();for(let i=-10;i<=110;i++)ctx.lineTo(...wave(i/100,j));ctx.strokeStyle=j>.6?'#ffffffa8':'#28259660';ctx.lineWidth=1;ctx.stroke()}
-ctx.restore()
-}}
-function loop(t){if(t-prev>48){paint(t);prev=t}requestAnimationFrame(loop)}
-resize();addEventListener('resize',resize);if(!calm){requestAnimationFrame(loop);stage.addEventListener('pointermove',e=>{art.style.transform='translate('+((e.clientX/w-.5)*26)+'px,'+((e.clientY/h-.5)*20)+'px)'})}
-for(let [x,y,size] of [[17,30,1],[81,68,1.3],[85,32,.6],[13,63,.5]])art.insertAdjacentHTML('beforeend','<svg class="orbit" viewBox="0 0 100 100" style="left:'+x+'%;top:'+y+'%;scale:'+size+'"><path d="M50 0Q52 49 100 50Q52 52 50 100Q48 52 0 50Q48 48 50 0" fill="#14246e"/></svg>')
-const $=s=>document.getElementById(s),box=$('box'),panel=$('panel');
-let count=0,notes=[],saved=true,bag=[],ac,on=false;
-try{count=Number(localStorage.pop27)||0;}catch{saved=false}
-const badges=[
- ['开年第一杯',items[3]],['快乐加一片',items[1]],['好事开拍',items[0]],['手感火热',items[2]],['灵感满格',items[7]],
- ['松弛有度',items[4]],['一路开挂',items[6]],['喜报到家',items[8]],['烟花为你',fire],['百事皆顺',trophy]
-].map(([title,icon],i)=>({title,icon,n:10*(i+1)}));
-function update(){
- const done=badges.filter(b=>count>=b.n).length,next=badges[done];
- guide.textContent=!count?'每点 10 次解锁一枚徽章，100 次集齐':next?'再点 '+(next.n-count)+' 次，解锁第 '+(done+1)+' 枚徽章':'10 枚徽章已集齐！继续点还有彩蛋';
- num.textContent=String(count).padStart(2,'0');
- goal.textContent=next?'/ '+next.n:' · 已集齐';
- bar.style.width=(next?count/next.n*100:100)+'%';
- awards.innerHTML=svg(trophy)+'成就 '+done+'/10'
-}
-function audioIcon(){sound.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">'+p('M3 9h4l6-5v16l-6-5H3Z',ink,1.5)+p(on?'M17 8q4 4 0 8M20 5q7 7 0 14':'M17 10l5 5m0-5-5 5','none',2)+'</svg>';sound.setAttribute('aria-pressed',on)}
-function pop(){if(!on)return;let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=380+Math.random()*320;o.frequency.exponentialRampToValueAtTime(130,t+.12);g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g).connect(ac.destination);o.start();o.stop(t+.14)}
-sound.onclick=()=>{ac??=new AudioContext();ac.resume();on=!on;audioIcon();pop()};audioIcon();update();
-function show(html){panel.innerHTML=html;box.showModal();box.scrollTop=0}
-box.onclick=e=>{if(e.target===box&&!box.matches(':hover'))box.close()};
-awards.onclick=()=>show('<h2>我的成就</h2>'+badges.map(({n,icon,title})=>'<div class="row" style="background:'+(count>=n?'#e7ff9b':'white')+'">'+svg(icon)+'<div>'+title+'<br><small>累计点击 '+n+' 次</small></div><span>'+(count>=n?'已解锁':count+'/'+n)+'</span></div>').join(''));
-
-write.onclick=()=>show('<h2>私人祝福墙</h2><p>正在设置群聊验证，暂时不能留言。</p>');
-function burst(x,y,auto=false){if(!auto){
-count++;try{localStorage.pop27=count}catch{}update();pop()}
-if(!bag.length)bag=items.map((_,i)=>i);
-let i=auto?10:bag.splice(Math.floor(Math.random()*bag.length),1)[0],reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-for(let j=0;j<(reduced?1:i===10?34:11);j++){
-let el=document.createElement('div');el.className=j?'bit':'fly';el.style.cssText='left:'+x+'px;top:'+y+'px;';if(!j)el.innerHTML=sticker(i);else el.style.cssText+='background:'+[red,blue,yellow,mint,pink][j%5]+';width:10px;height:17px;';
-stage.append(el);
-let angle=Math.random()*6.28,d=60+Math.random()*130,dx=j?Math.cos(angle)*d:Math.max(65-x,Math.min(innerWidth-65-x,Math.random()*240-120)),dy=j?Math.sin(angle)*d:y<180?135:-150,rot=Math.random()*90-45;
-let frame=(k,s,a,h,opacity)=>({transform:'translate(-50%,-50%) translate('+dx*k+'px,'+(dy*k+h)+'px) rotate('+a+'deg) scale('+s+')',opacity});
-el.animate(reduced?[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,-50%)'}]:[frame(0,.2,0,0,1),frame(.8,1.1,rot,0,1),frame(1,1,rot*1.4,20,1),frame(1.2,.6,rot*2,160,0)],{duration:j?650:1200,easing:'ease-out'}).onfinish=()=>el.remove()
-}
-const award=badges.find(b=>b.n===count);
-if(!auto&&award)show('<div class="win">'+svg(award.icon)+'<h2>'+award.title+'</h2><p>累计点击 '+count+' 次，'+(count===100?'10 枚徽章全部集齐！':'解锁第 '+count/10+' 枚徽章！')+'</p><button class="pink" onclick="box.close()">收下好运</button></div>')
-}
-stage.onclick=e=>{if(!e.target.closest('button'))burst(e.clientX,e.clientY)};
-stage.onkeydown=e=>{if(e.target===stage&&[' ','Enter'].includes(e.key)){e.preventDefault();burst(innerWidth/2,innerHeight/2)}}
-$('help').onclick=()=>show('<h2>一起跨年</h2><p>轻点画面，随机弹出这一年的小物。试试连续点几下！</p><p>累计每点 10 次解锁一枚徽章，点到 100 次就能集齐全部 10 枚。点右上角「成就」查看进度。</p><p>祝福墙正在升级，暂时关闭。</p><p>点喇叭开启音效。北京时间零点，屏幕会放烟花。</p><small>成就仅保存在本机。</small>')
-tick();setInterval(tick,250)
 </script></html>
