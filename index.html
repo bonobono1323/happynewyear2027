@@ -29,7 +29,7 @@ dialog{background:#f1f7ff;box-shadow:0 24px 100px #17235750;border:1px solid whi
 <header><div class="logo"><svg viewBox="0 0 40 40"><path stroke="currentColor" stroke-width="7" d="M20 0v40M0 20h40M6 6l28 28M6 34L34 6"/></svg>2026 → 2027</div><nav><button id="help" aria-label="玩法说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 2v2"/></svg>怎么玩</button><button id="sound" class="round" aria-label="音效"></button><button id="awards"></button></nav></header>
 <div class="hero"><div class="kicker" id="en">NEW YEAR COUNTDOWN</div><h1 id="heading">距离 2027 还有</h1><div id="clock" role="timer"></div>
 <div class="hint"><svg viewBox="0 0 36 40" fill="white" stroke="#101339" stroke-width="2.7" stroke-linejoin="round"><path d="M10 8l23 16-11 1 6 10-6 3-6-11-7 7z"/><path d="M3 3l3 3M15 0l-1 5M0 13l5-1"/></svg>点一下屏幕，有小惊喜！</div><p id="guide">每点 10 次解锁一枚徽章，100 次集齐</p></div>
-<footer><div class="count"><strong id="num">00</strong><div>累计点击 <span id="goal">/ 10</span><div class="track"><i id="bar"></i></div></div></div><button class="pink" id="write"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><rect x="1" y="4" width="24" height="18" rx="4"/><path d="M2 6l11 9L24 6"/></svg>公共祝福墙</button></footer></main>
+<footer><div class="count"><strong id="num">00</strong><div>累计点击 <span id="goal">/ 10</span><div class="track"><i id="bar"></i></div></div></div><button class="pink" id="write"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><rect x="1" y="4" width="24" height="18" rx="4"/><path d="M2 6l11 9L24 6"/></svg>私人祝福墙</button></footer></main>
 <dialog id="box"><button class="close" aria-label="关闭" onclick="box.close()">×</button><div id="panel"></div></dialog>
 <script>
 const ink='#171516',blue='#4265ff',pink='#ff86bf',yellow='#ffda34',red='#ff5837',mint='#62e3af',white='#fffef4';
@@ -110,36 +110,7 @@ function show(html){panel.innerHTML=html;box.showModal();box.scrollTop=0}
 box.onclick=e=>{if(e.target===box&&!box.matches(':hover'))box.close()};
 awards.onclick=()=>show('<h2>我的成就</h2>'+badges.map(({n,icon,title})=>'<div class="row" style="background:'+(count>=n?'#e7ff9b':'white')+'">'+svg(icon)+'<div>'+title+'<br><small>累计点击 '+n+' 次</small></div><span>'+(count>=n?'已解锁':count+'/'+n)+'</span></div>').join(''));
 
-const wallURL='https://github.com/bonobono1323/happynewyear2027/issues/1';
-let lastRead=0,loaded=false;
-write.onclick=()=>{
-show('<h2>公共祝福墙</h2><p style="font-size:14px;line-height:1.6">所有人都能看到祝福。登录 GitHub 后，在评论区写下祝福并点击 Comment。你的用户名也会公开显示。</p><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><a id="send" target="_blank" rel="noopener noreferrer" style="padding:12px 16px;background:#dbff51;border-radius:32px;color:inherit;text-decoration:none">去 GitHub 留言</a><button id="refresh">刷新</button></div><small id="info" role="status"></small><section></section>');
-$('send').href=wallURL+'#new_comment_field';
-const list=panel.querySelector('section'),status=$('info'),refresh=$('refresh');
-function draw(){
- list.replaceChildren();
- for(const note of notes){
- const a=document.createElement('article'),b=document.createElement('small');
- a.textContent=note.body;b.textContent='@'+(note.user?.login||'访客')+' · '+new Date(note.created_at).toLocaleString('zh-CN');a.append(b);list.append(a)
- }
- status.textContent=notes.length?'共 '+notes.length+' 条祝福 · 最新在前':'还没有留言，来写第一条祝福吧！'
-}
-async function read(){
- if(refresh.disabled)return;
- refresh.disabled=true;status.textContent='正在读取祝福…';
- try{
- let all=[];
- for(let page=1;;page++){
- const response=await fetch('https://api.github.com/repos/bonobono1323/happynewyear2027/issues/1/comments?per_page=100&page='+page,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error();
- const rows=await response.json();all.push(...rows);if(rows.length<100)break;
- }
- notes=all.reverse();lastRead=Date.now();loaded=true;draw()
- }catch{status.textContent='暂时无法同步，请点击上方 GitHub 按钮查看全部留言。'}finally{refresh.disabled=false}
-}
-refresh.onclick=read;if(loaded)draw();if(Date.now()-lastRead>15000)read();
-window.onfocus=()=>{if(box.open&&refresh.isConnected&&Date.now()-lastRead>3000)read()}
-}
+write.onclick=()=>show('<h2>私人祝福墙</h2><p>正在设置群聊验证，暂时不能留言。</p>');
 function burst(x,y,auto=false){if(!auto){
 count++;try{localStorage.pop27=count}catch{}update();pop()}
 if(!bag.length)bag=items.map((_,i)=>i);
@@ -156,6 +127,6 @@ if(!auto&&award)show('<div class="win">'+svg(award.icon)+'<h2>'+award.title+'</h
 }
 stage.onclick=e=>{if(!e.target.closest('button'))burst(e.clientX,e.clientY)};
 stage.onkeydown=e=>{if(e.target===stage&&[' ','Enter'].includes(e.key)){e.preventDefault();burst(innerWidth/2,innerHeight/2)}}
-$('help').onclick=()=>show('<h2>一起跨年</h2><p>轻点画面，随机弹出这一年的小物。试试连续点几下！</p><p>累计每点 10 次解锁一枚徽章，点到 100 次就能集齐全部 10 枚。点右上角「成就」查看进度。</p><p>点「公共祝福墙」查看大家的祝福，登录 GitHub 后可以发表评论。</p><p>点喇叭开启音效。北京时间零点，屏幕会放烟花。</p><small>留言和 GitHub 用户名公开可见。成就仅保存在本机。</small>')
+$('help').onclick=()=>show('<h2>一起跨年</h2><p>轻点画面，随机弹出这一年的小物。试试连续点几下！</p><p>累计每点 10 次解锁一枚徽章，点到 100 次就能集齐全部 10 枚。点右上角「成就」查看进度。</p><p>祝福墙正在升级，暂时关闭。</p><p>点喇叭开启音效。北京时间零点，屏幕会放烟花。</p><small>成就仅保存在本机。</small>')
 tick();setInterval(tick,250)
 </script></html>
