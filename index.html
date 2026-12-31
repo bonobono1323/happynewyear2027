@@ -25,19 +25,25 @@ dialog{background:#f1f7ff;box-shadow:0 24px 100px #17235750;border:1px solid whi
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <style>#gate{position:fixed;inset:0;z-index:12;display:grid;place-content:center;text-align:center;background:linear-gradient(140deg,#abf5df,#accfff,#f5d6ff);padding:22px}#gate form{max-width:390px}#gate h1{margin:28px 0}#gate button{width:100%;margin:18px 0}#gate input{border:0;padding:18px}</style>
-<div id="gate"><form id="unlock"><div class="kicker">2026 → 2027</div><h1>我们的群聊名称叫什么？</h1><input type="password" autocomplete="off" maxlength="40" placeholder="输入完整群名" required aria-label="群名"><button class="pink">进入跨年夜</button><p id="feedback" role="status"></p></form></div>
+<div id="gate"><form id="unlock"><div class="kicker">2026 → 2027</div><h1>我们的群聊名称叫什么？</h1><input id="groupName" type="text" inputmode="text" lang="zh-CN" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="请输入或粘贴完整中文群名" required aria-label="群名"><button class="pink">进入跨年夜</button><p id="feedback" role="status"></p></form></div>
 <script>const $=s=>document.getElementById(s);
 async function callWall(params){
  const r=await fetch('https://yhxblgepchkmckwnwyyp.supabase.co/rest/v1/rpc/ny27_wall',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:'sb_publishable_icOQx5ZWmB7xYohxiEwdOw_yfyThf2r'},body:JSON.stringify(params)});
  if(!r.ok)throw Error();
  return r.json()
 }
+let composing=false;
+const field=$('groupName');
+field.addEventListener('compositionstart',()=>{composing=true});
+field.addEventListener('compositionend',()=>{composing=false});
+field.addEventListener('blur',()=>{composing=false});
+field.addEventListener('input',()=>{$('feedback').textContent=''});
 $('unlock').onsubmit=async e=>{
- e.preventDefault();const [input,btn]=e.target.elements;if(btn.disabled)return;btn.disabled=true;$('feedback').textContent='正在验证…';
- try{const data=await callWall({passphrase:input.value.trim()});input.value='';
+ e.preventDefault();const [input,btn]=e.target.elements;if(btn.disabled||composing)return;btn.disabled=true;$('feedback').textContent='正在验证…';
+ try{const data=await callWall({passphrase:input.value.trim()});
  if(!data.ticket){$('feedback').textContent=data.error||'请再试一次';return}
  if(!/^[a-f0-9-]{36}$/.test(data.ticket)||!data.page)throw Error();
- const frame=document.createElement('iframe');frame.title='跨年夜';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0';
+ input.value="";const frame=document.createElement('iframe');frame.title='跨年夜';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0';
  frame.srcdoc=data.page.replace('__SESSION__',data.ticket);document.body.replaceChildren(frame)
  }catch{$('feedback').textContent='连接失败，请稍后重试'}finally{btn.disabled=false}
 }
