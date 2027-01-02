@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Year in Review · 2026</title>
+<style>body{margin:0;display:grid;place-items:center;height:100svh;background:radial-gradient(ellipse at 85% 70%,#66ccac,transparent 58%),#e8f6dd;color:#0b433a;text-align:center;font-family:system-ui}main{padding:24px}h1{font-size:clamp(2rem,7vw,5rem);letter-spacing:-.06em}small{letter-spacing:.18em}p{line-height:1.7}</style>
+<main><small>YEAR IN REVIEW　/　2026</small><h1>一島四季</h1><p id="msg">正在打开手账…</p></main>
+<script>
+(async()=>{
+const msg=document.getElementById('msg'),secret=location.hash.slice(1)
+if(!/^[a-zA-Z0-9_-]{43}$/.test(secret)){msg.textContent='请使用收到的完整链接，保留 # 后面的内容。';return}
+try{
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+const chunks=await Promise.all(Array.from({length:18},async(_,i)=>{
+for(let attempt=0;attempt<3;attempt++)try{
+let r=await fetch('./album-'+i+'.bin')
+if(!r.ok)throw Error()
+let data=await r.arrayBuffer()
+if(data.byteLength!==(i===17?94640:450000))throw Error()
+return data
+}catch(e){if(attempt===2)throw e;await new Promise(done=>setTimeout(done,700))}
+}))
+const bytes=new Uint8Array(await new Blob(chunks).arrayBuffer())
+const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
+const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+document.open();document.write(html);document.close()
+}catch{msg.textContent='未能打开手账。请用新版 Chrome 或 Safari 打开完整链接，并检查网络。'}
+})()
+</script></html>
