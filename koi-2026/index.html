@@ -9,10 +9,10 @@ try{
 const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
 const chunks=await Promise.all(Array.from({length:18},async(_,i)=>{
 for(let attempt=0;attempt<3;attempt++)try{
-let r=await fetch('./album-'+i+'.bin?v=cover2')
+let r=await fetch('./album-'+i+'.bin?v=yang3')
 if(!r.ok)throw Error()
 let data=await r.arrayBuffer()
-if(data.byteLength!==(i===17?95083:450000))throw Error()
+if(data.byteLength!==(i===17?95688:450000))throw Error()
 return data
 }catch(e){if(attempt===2)throw e;await new Promise(done=>setTimeout(done,700))}
 }))
